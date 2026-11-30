@@ -204,8 +204,12 @@ docker run -d -p 7860:7860 byaidu/pdf2zh
 - **优点**：操作简单，界面优美，支持将文件分割成多个部分，然后并行下载。
 
 ### zoxide
-- 简介：终端文件夹快速跳转工具
-- 项目地址：[zoxide](https://github.com/ajeetdsouza/zoxide)
+- **简介**：终端文件夹快速跳转工具
+- **项目地址**：[zoxide](https://github.com/ajeetdsouza/zoxide)
+
+### rumdl
+- **简介**：一个高效的Markdown规则化工具
+- **项目地址**：[rumdl](https://github.com/rvben/rumdl)
 
 ## 开源博客
 ### 2025-blog-public

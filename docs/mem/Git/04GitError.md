@@ -169,3 +169,89 @@ git checkout -- docs/homework1/Assign1.pdf
 git pull --tags origin master
 ```
 :::
+
+## Connection reset by 20.205.243.160 port 443 fatal: Could not read from remote repository.
+
+这个错误 `Connection reset by 20.205.243.160 port 443` 通常意味着你的 Git 在尝试通过 HTTPS 协议（443端口）连接 GitHub 时，连接被中断了。这大概率是**网络环境或代理配置问题**，不是代码或仓库本身的问题。
+
+可以按照下面的步骤来排查，通常能解决问题：
+
+### 第一步：排查并重置代理配置
+
+不正确的代理设置是导致此错误最常见的原因。
+
+1.  **检查当前代理设置**：
+    ```bash
+    git config --global --get http.proxy
+    git config --global --get https.proxy
+    ```
+2.  **如果输出有内容，清除它**：
+    ```bash
+    git config --global --unset http.proxy
+    git config --global --unset https.proxy
+    ```
+    清除后再次尝试 `git push` 或 `git clone`。如果问题解决，说明是之前的代理配置已失效（比如VPN关闭后未取消代理）。
+
+### 第二步：配置正确的代理（如果需要）
+
+如果你正在使用代理软件（如Clash、V2Ray等），需要告诉 Git 如何使用它。常见的 HTTP 代理端口是 `7890`，请根据你的软件实际设置来修改。
+
+```bash
+git config --global http.proxy http://127.0.0.1:7890
+git config --global https.proxy http://127.0.0.1:7890
+```
+设置后，可以运行 `git config --global -l` 来确认配置是否生效。
+
+### 第三步：切换 SSH 协议（绕过 HTTPS 问题）
+
+如果上述方法无效，这通常是网络运营商或防火墙对 HTTPS 流量的干扰。可以改用 **SSH over 443** 的方式，即把 SSH 流量伪装成 HTTPS 流量，从而绕过封锁。
+
+1.  **生成 SSH 密钥**（如果已有可跳过）：一路按回车即可。
+    ```bash
+    ssh-keygen -t ed25519 -C "your_email@example.com"
+    ```
+2.  **添加公钥到 GitHub**：复制 `~/.ssh/id_ed25519.pub` 文件里的全部内容，到 GitHub 网站的 **Settings → SSH and GPG keys** 中添加。
+3.  **修改本地 SSH 配置**：在 `~/.ssh/config` 文件（没有就新建一个）中添加以下内容：
+    ```
+    Host github.com
+        Hostname ssh.github.com
+        Port 443
+        User git
+    ```
+4.  **将远程仓库地址从 HTTPS 切换为 SSH**：
+    ```bash
+    git remote set-url origin git@github.com:用户名/仓库名.git
+    ```
+5.  **测试连接并重新操作**：
+    ```bash
+    ssh -T git@github.com
+    ```
+    出现 `Hi 用户名! You've successfully authenticated...` 即表示成功。之后 `git push` 就会通过 SSH 协议进行。
+
+### 第四步：调整 Git 网络配置以适配弱网
+
+网络波动也可能导致连接中断。可以调整 Git 的缓冲区大小和超时设置来增加容错性。
+
+```bash
+# 增大 POST 请求的缓冲区为 500MB
+git config --global http.postBuffer 524288000
+
+# 取消低速传输的强制断开限制（设置一个很大的数值）
+git config --global http.lowSpeedLimit 0
+git config --global http.lowSpeedTime 999999
+```
+
+### 第五步：其他排查方向
+
+如果以上方法都无效，可以检查以下几点：
+
+*   **确认仓库地址**：运行 `git remote -v`，检查远程仓库地址是否正确，以及你对这个仓库是否拥有访问权限。
+*   **临时关闭 SSL 校验**：在极少数情况下，SSL 证书问题也可能导致连接重置。可以临时关闭校验来测试，**但操作完成后务必重新开启**。
+    ```bash
+    # 临时关闭
+    git config --global http.sslVerify false
+    # ... 执行你的 git 操作 ...
+    # 操作完成后务必重新开启
+    git config --global http.sslVerify true
+    ```
+*   **更换网络环境**：尝试用手机热点等不同的网络环境测试。如果热点下正常，则说明是当前网络（如公司或校园网）的限制。
