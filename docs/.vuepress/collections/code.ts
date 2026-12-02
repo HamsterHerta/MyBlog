@@ -7,6 +7,24 @@ export default defineCollection({
   sidebar: [
     "",
     {
+      text: "脚本语言",
+      prefix: "Script",
+      items: [
+        {
+          text: "BAT/Bash",
+          prefix: "bat",
+          items: "auto",
+          collapsed: true,
+        },
+        {
+          text: "python脚本",
+          prefix: "pythonScript",
+          items: "auto",
+          collapsed: true,
+        },
+      ],
+    },
+    {
       text: "前端笔记",
       prefix: "Front",
       items: [
