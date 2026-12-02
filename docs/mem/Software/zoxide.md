@@ -27,6 +27,8 @@ z foo<空格><TAB>   # 显示交互式补全（zoxide v0.8.0+，支持 bash 4.4+
 ```
 每次使用 z 或 cd 命令进入目录时，都会自动记录路径。
 
+> [!NOTE]
+> 使用zoxide快速跳转进新目录前，至少要通过cd命令先访问一遍该路径，zoxide才能记录路径。
 
 ## 参考资料
 1. [zoxide](https://github.com/ajeetdsouza/zoxide)
